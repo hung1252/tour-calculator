@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tour Price Calculator — Vietnam</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1a7a3c;
+  --green-mid: #27ae60;
+  --green-light: #52c07a;
+  --green-pale: #d5f5e3;
+  --gold: #d4ac0d;
+  --gold-light: #f9e79f;
+  --red: #c0392b;
+  --blue: #1a6fa8;
+  --pearl: #f8fffe;
+  --shell: #eafaf1;
+  --foam: #ffffff;
+  --ink: #0d2b1a;
+  --muted: #5a7a6a;
+  --border: #b8dfc8;
+  --shadow: 0 4px 20px rgba(26,122,60,0.1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Be Vietnam Pro',sans-serif; background:var(--pearl); color:var(--ink); min-height:100vh; }
+
+/* HEADER */
+.header { background:linear-gradient(135deg,var(--green) 0%,var(--green-mid) 100%); color:white; padding:20px 24px; }
+.header-inner { max-width:1100px; margin:0 auto; }
+.header h1 { font-size:22px; font-weight:800; margin-bottom:4px; }
+.header p { font-size:13px; opacity:0.8; }
+.header-sub { display:flex; gap:16px; margin-top:10px; flex-wrap:wrap; }
+.header-tag { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:4px 12px; border-radius:16px; font-size:12px; font-weight:600; }
+
+/* LAYOUT */
+.layout { max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns:1fr 360px; gap:24px; align-items:start; }
+
+/* CARD */
+.card { background:var(--foam); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:20px; }
+.card-header { padding:14px 18px; background:linear-gradient(135deg,var(--shell),var(--foam)); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+.card-header .ch-icon { width:32px; height:32px; background:var(--green); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.card-header h2 { font-size:14px; font-weight:700; color:var(--green); }
+.card-body { padding:18px; }
+
+/* FIELDS */
+.field-row { display:grid; gap:12px; margin-bottom:14px; }
+.field-row.c2 { grid-template-columns:1fr 1fr; }
+.field-row.c3 { grid-template-columns:1fr 1fr 1fr; }
+.field label { display:block; font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px; }
+.field input, .field select { width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:13.5px; font-family:'Be Vietnam Pro',sans-serif; outline:none; color:var(--ink); transition:border-color 0.2s; }
+.field input:focus, .field select:focus { border-color:var(--green-mid); box-shadow:0 0 0 3px rgba(39,174,96,0.1); }
+.field input[type=number] { text-align:right; }
+
+/* INPUT WITH UNIT */
+.input-unit { display:flex; align-items:center; border:1.5px solid var(--border); border-radius:9px; overflow:hidden; transition:border-color 0.2s; }
+.input-unit:focus-within { border-color:var(--green-mid); box-shadow:0 0 0 3px rgba(39,174,96,0.1); }
+.input-unit input { border:none; flex:1; padding:9px 12px; font-size:13.5px; font-family:'Be Vietnam Pro',sans-serif; outline:none; color:var(--ink); min-width:0; text-align:right; }
+.input-unit .unit { padding:0 10px; font-size:12px; font-weight:600; color:var(--muted); background:var(--shell); white-space:nowrap; height:100%; display:flex; align-items:center; }
+
+/* SECTION TABS */
+.day-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.day-tab { padding:5px 12px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; border:1.5px solid var(--border); background:var(--foam); color:var(--muted); transition:all 0.2s; }
+.day-tab.active { background:var(--green); border-color:var(--green); color:white; }
+
+/* ROUTE TABLE */
+.route-table { width:100%; border-collapse:collapse; font-size:13px; }
+.route-table th { background:var(--green); color:white; padding:8px 10px; text-align:left; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; }
+.route-table th:first-child { border-radius:8px 0 0 0; }
+.route-table th:last-child { border-radius:0 8px 0 0; }
+.route-table td { padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.route-table tr:last-child td { border-bottom:none; }
+.route-table tr:hover td { background:var(--shell); }
+.route-table select, .route-table input { width:100%; padding:5px 8px; border:1px solid var(--border); border-radius:6px; font-size:12.5px; font-family:'Be Vietnam Pro',sans-serif; outline:none; }
+
+/* STICKY PRICE PANEL */
+.price-panel { position:sticky; top:20px; }
+.price-card { background:linear-gradient(135deg,var(--green) 0%,var(--green-mid) 100%); border-radius:16px; padding:22px; color:white; box-shadow:0 8px 30px rgba(26,122,60,0.25); }
+.price-card h3 { font-size:15px; font-weight:700; opacity:0.9; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.price-line { display:flex; justify-content:space-between; align-items:baseline; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.15); font-size:13px; }
+.price-line:last-of-type { border-bottom:none; }
+.price-line .lbl { opacity:0.8; }
+.price-line .val { font-weight:700; }
+.price-total { background:rgba(255,255,255,0.15); border-radius:12px; padding:16px; margin-top:14px; text-align:center; }
+.price-total .pt-label { font-size:12px; opacity:0.8; margin-bottom:4px; }
+.price-total .pt-value { font-size:34px; font-weight:800; color:var(--gold-light); line-height:1; }
+.price-total .pt-unit { font-size:12px; opacity:0.7; margin-top:4px; }
+
+.price-per-day { background:rgba(255,255,255,0.1); border-radius:10px; padding:12px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; }
+.price-per-day .pd-label { font-size:12px; opacity:0.8; }
+.price-per-day .pd-value { font-size:20px; font-weight:800; color:var(--gold-light); }
+
+.btn-calc { width:100%; padding:13px; background:var(--gold); color:var(--green); border:none; border-radius:12px; font-size:15px; font-weight:800; font-family:'Be Vietnam Pro',sans-serif; cursor:pointer; transition:all 0.2s; margin-top:14px; box-shadow:0 4px 12px rgba(212,172,13,0.4); }
+.btn-calc:hover { background:#c8a00c; transform:translateY(-1px); }
+
+/* SUMMARY TABLE */
+.summary-table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:12px; }
+.summary-table tr td { padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1); }
+.summary-table tr:last-child td { border-bottom:none; }
+.summary-table .s-label { opacity:0.75; }
+.summary-table .s-val { text-align:right; font-weight:600; }
+
+/* PROFIT */
+.profit-section { background:var(--foam); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-top:16px; }
+.profit-section h4 { font-size:13px; font-weight:700; color:var(--green); margin-bottom:12px; }
+.profit-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.profit-row:last-child { border-bottom:none; }
+.profit-result { background:var(--green-pale); border-radius:8px; padding:10px 14px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; }
+.profit-result .pr-label { font-size:12.5px; font-weight:700; color:var(--green); }
+.profit-result .pr-value { font-size:18px; font-weight:800; color:var(--green); }
+
+/* ITINERARY PREVIEW */
+.itinerary-day { padding:10px 0; border-bottom:1px solid var(--border); display:flex; gap:12px; align-items:flex-start; }
+.itinerary-day:last-child { border-bottom:none; }
+.day-num { background:var(--green); color:white; font-size:11px; font-weight:800; padding:3px 8px; border-radius:6px; white-space:nowrap; flex-shrink:0; margin-top:1px; }
+.day-content { font-size:12.5px; }
+.day-route { font-weight:700; color:var(--green); margin-bottom:2px; }
+.day-meals { font-size:11px; color:var(--muted); }
+
+@media(max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  .price-panel { position:static; }
+  .field-row.c3 { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:500px) {
+  .field-row.c2, .field-row.c3 { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>🌿 Tour Price Calculator — Vietnam</h1>
+    <p>Tính giá net tour linh hoạt cho mọi tuyến điểm Việt Nam</p>
+    <div class="header-sub">
+      <span class="header-tag">📅 Thời gian tùy chỉnh</span>
+      <span class="header-tag">👥 2–20 khách</span>
+      <span class="header-tag">🏨 Lưu trú tùy chọn</span>
+      <span class="header-tag">✈️ Vận chuyển linh hoạt</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<div>
+
+<!-- 1. THÔNG TIN CHUNG -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">⚙️</div><h2>Thông tin chung</h2></div>
+  <div class="card-body">
+    <div class="field-row c3">
+      <div class="field">
+        <label>Tên tour</label>
+        <input type="text" id="tourName" value="Vietnam Hidden Charm">
+      </div>
+      <div class="field">
+        <label>Số ngày <span style="color:var(--red)">*</span></label>
+        <input type="number" id="numDays" value="14" min="1" max="30" oninput="buildItinerary();calc()">
+      </div>
+      <div class="field">
+        <label>Số đêm</label>
+        <input type="number" id="numNights" value="13" min="0" max="30" oninput="calc()">
+      </div>
+    </div>
+    <div class="field-row c3">
+      <div class="field">
+        <label>Số khách <span style="color:var(--red)">*</span></label>
+        <input type="number" id="numPax" value="10" min="2" max="20" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Tuyến điểm</label>
+        <input type="text" id="route" value="HN→Sapa→HaLong→Hue→HoiAn→Danang→SGN→MekongDelta">
+      </div>
+      <div class="field">
+        <label>Tiền tệ</label>
+        <select id="currency" onchange="calc()">
+          <option value="VND">VND (₫)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. LƯU TRÚ -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">🏨</div><h2>Lưu trú (giá/phòng/đêm)</h2></div>
+  <div class="card-body">
+    <div class="field-row c2" style="margin-bottom:10px">
+      <div class="field">
+        <label>Loại phòng</label>
+        <select id="roomType" onchange="calc()">
+          <option value="twin">Twin/Double (2 khách/phòng)</option>
+          <option value="single">Single (1 khách/phòng)</option>
+          <option value="triple">Triple (3 khách/phòng)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Số đêm lưu trú</label>
+        <input type="number" id="stayNights" value="13" min="0" oninput="calc()">
+      </div>
+    </div>
+
+    <table class="route-table" id="hotelTable">
+      <thead><tr><th>Điểm</th><th>Số đêm</th><th>Loại khách sạn</th><th>Giá/phòng/đêm (₫)</th></tr></thead>
+      <tbody id="hotelRows"></tbody>
+    </table>
+    <div style="margin-top:10px;font-size:12px;color:var(--muted)">💡 Giá phòng sẽ chia đôi cho twin/triple. Đơn là x1.</div>
+  </div>
+</div>
+
+<!-- 3. ĂN UỐNG -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">🍽️</div><h2>Ăn uống (giá/người/bữa — ₫)</h2></div>
+  <div class="card-body">
+    <div class="field-row c3">
+      <div class="field">
+        <label>Bữa sáng</label>
+        <div class="input-unit"><input type="number" id="mealBreakfast" value="80000" oninput="calc()"><span class="unit">₫/người</span></div>
+      </div>
+      <div class="field">
+        <label>Bữa trưa</label>
+        <div class="input-unit"><input type="number" id="mealLunch" value="150000" oninput="calc()"><span class="unit">₫/người</span></div>
+      </div>
+      <div class="field">
+        <label>Bữa tối</label>
+        <div class="input-unit"><input type="number" id="mealDinner" value="180000" oninput="calc()"><span class="unit">₫/người</span></div>
+      </div>
+    </div>
+    <div class="field-row c3">
+      <div class="field">
+        <label>Số bữa sáng</label>
+        <input type="number" id="cntBreakfast" value="13" min="0" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Số bữa trưa</label>
+        <input type="number" id="cntLunch" value="10" min="0" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Số bữa tối</label>
+        <input type="number" id="cntDinner" value="8" min="0" oninput="calc()">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. VẬN CHUYỂN -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">🚌</div><h2>Vận chuyển</h2></div>
+  <div class="card-body">
+    <table class="route-table" id="transportTable">
+      <thead><tr><th>Tuyến</th><th>Loại phương tiện</th><th>Giá/chuyến (₫)</th><th>Số chuyến</th></tr></thead>
+      <tbody id="transportRows"></tbody>
+    </table>
+    <button onclick="addTransportRow()" style="margin-top:10px;padding:7px 16px;background:var(--shell);border:1.5px dashed var(--green-mid);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--green);cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;width:100%">+ Thêm tuyến vận chuyển</button>
+  </div>
+</div>
+
+<!-- 5. VÉ THAM QUAN -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">🎫</div><h2>Vé tham quan (giá/người — ₫)</h2></div>
+  <div class="card-body">
+    <table class="route-table" id="ticketTable">
+      <thead><tr><th>Điểm tham quan</th><th>Giá vé/người (₫)</th><th>Số người</th></tr></thead>
+      <tbody id="ticketRows"></tbody>
+    </table>
+    <button onclick="addTicketRow()" style="margin-top:10px;padding:7px 16px;background:var(--shell);border:1.5px dashed var(--green-mid);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--green);cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;width:100%">+ Thêm điểm tham quan</button>
+  </div>
+</div>
+
+<!-- 6. CHI PHÍ KHÁC -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">💼</div><h2>Chi phí khác</h2></div>
+  <div class="card-body">
+    <div class="field-row c2">
+      <div class="field">
+        <label>Hướng dẫn viên (/ngày)</label>
+        <div class="input-unit"><input type="number" id="guidePerDay" value="800000" oninput="calc()"><span class="unit">₫/ngày</span></div>
+      </div>
+      <div class="field">
+        <label>Số ngày có HDV</label>
+        <input type="number" id="guideDays" value="14" min="0" oninput="calc()">
+      </div>
+    </div>
+    <div class="field-row c2">
+      <div class="field">
+        <label>Visa/thủ tục (/người)</label>
+        <div class="input-unit"><input type="number" id="visaPerPax" value="0" oninput="calc()"><span class="unit">₫/người</span></div>
+      </div>
+      <div class="field">
+        <label>Bảo hiểm du lịch (/người)</label>
+        <div class="input-unit"><input type="number" id="insurancePerPax" value="50000" oninput="calc()"><span class="unit">₫/người</span></div>
+      </div>
+    </div>
+    <div class="field-row c2">
+      <div class="field">
+        <label>Chi phí phát sinh (tổng)</label>
+        <div class="input-unit"><input type="number" id="miscCost" value="500000" oninput="calc()"><span class="unit">₫</span></div>
+      </div>
+      <div class="field">
+        <label>Nước uống (/người/ngày)</label>
+        <div class="input-unit"><input type="number" id="waterPerPax" value="20000" oninput="calc()"><span class="unit">₫</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. LỊCH TRÌNH -->
+<div class="card">
+  <div class="card-header"><div class="ch-icon">🗺️</div><h2>Lịch trình tour</h2></div>
+  <div class="card-body">
+    <div id="itineraryList"></div>
+  </div>
+</div>
+
+</div><!-- end left col -->
+
+<!-- RIGHT: PRICE PANEL -->
+<div class="price-panel">
+  <div class="price-card">
+    <h3>💰 Bảng tính giá NET</h3>
+    <table class="summary-table">
+      <tr><td class="s-label">🏨 Lưu trú</td><td class="s-val" id="sumHotel">—</td></tr>
+      <tr><td class="s-label">🍽️ Ăn uống</td><td class="s-val" id="sumMeal">—</td></tr>
+      <tr><td class="s-label">🚌 Vận chuyển</td><td class="s-val" id="sumTransport">—</td></tr>
+      <tr><td class="s-label">🎫 Vé tham quan</td><td class="s-val" id="sumTicket">—</td></tr>
+      <tr><td class="s-label">👤 HDV + Visa + BH</td><td class="s-val" id="sumOther">—</td></tr>
+      <tr><td class="s-label">💧 Nước + phát sinh</td><td class="s-val" id="sumMisc">—</td></tr>
+    </table>
+
+    <div class="price-total">
+      <div class="pt-label">Tổng chi phí NET (đoàn)</div>
+      <div class="pt-value" id="totalGroup">0 đ</div>
+      <div class="pt-unit" id="paxInfo">10 khách · 14 ngày</div>
+    </div>
+
+    <div class="price-per-day" style="margin-top:10px">
+      <div>
+        <div class="pd-label" style="font-size:11px;opacity:0.8">Giá NET/người</div>
+        <div class="pd-value" id="pricePerPax">0 đ</div>
+      </div>
+      <div style="text-align:right">
+        <div class="pd-label" style="font-size:11px;opacity:0.8">Giá NET/người/ngày</div>
+        <div class="pd-value" id="pricePerPaxDay">0 đ</div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calc()">🔄 Tính lại</button>
+  </div>
+
+  <!-- PROFIT CALC -->
+  <div class="profit-section">
+    <h4>📈 Tính giá bán & lợi nhuận</h4>
+    <div class="profit-row">
+      <span>Margin (%)</span>
+      <div class="input-unit" style="width:120px;border-color:var(--border)">
+        <input type="number" id="margin" value="20" min="0" max="100" oninput="calcProfit()" style="border:none;padding:6px 8px;font-size:13px;text-align:right">
+        <span class="unit">%</span>
+      </div>
+    </div>
+    <div class="profit-row">
+      <span style="font-size:13px">Giá bán/người</span>
+      <strong id="sellPrice" style="color:var(--green);font-size:14px">—</strong>
+    </div>
+    <div class="profit-row">
+      <span style="font-size:13px">Lợi nhuận đoàn</span>
+      <strong id="profitTotal" style="color:var(--green);font-size:14px">—</strong>
+    </div>
+    <div class="profit-result">
+      <span class="pr-label">Lợi nhuận/người</span>
+      <span class="pr-value" id="profitPerPax">—</span>
+    </div>
+  </div>
+
+  <!-- COMPARE PAX -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-header"><div class="ch-icon">👥</div><h2>So sánh theo số khách</h2></div>
+    <div class="card-body" style="padding:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead><tr style="background:var(--shell)">
+          <th style="padding:7px 8px;text-align:left;font-size:11px;font-weight:700;color:var(--muted)">Khách</th>
+          <th style="padding:7px 8px;text-align:right;font-size:11px;font-weight:700;color:var(--muted)">NET/người</th>
+          <th style="padding:7px 8px;text-align:right;font-size:11px;font-weight:700;color:var(--muted)">NET/ng/ngày</th>
+        </tr></thead>
+        <tbody id="compareTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end right col -->
+</div>
+
+<script>
+// ── DEFAULT DATA ──
+const HOTELS = [
+  { dest:'Hà Nội', nights:2, type:'3 sao', price:1200000 },
+  { dest:'Sapa (Homestay)', nights:2, type:'Homestay', price:500000 },
+  { dest:'Hạ Long (Cruise)', nights:1, type:'Du thuyền 3 sao', price:3500000 },
+  { dest:'Huế', nights:2, type:'3 sao', price:1100000 },
+  { dest:'Hội An', nights:2, type:'3 sao', price:1300000 },
+  { dest:'Đà Nẵng', nights:1, type:'3 sao', price:1200000 },
+  { dest:'Sài Gòn', nights:2, type:'3 sao', price:1400000 },
+  { dest:'Mekong (Homestay)', nights:1, type:'Homestay', price:600000 },
+];
+
+const TRANSPORTS = [
+  { route:'Nội Bài → Hà Nội', type:'Xe ô tô 16 chỗ', price:1500000, count:1 },
+  { route:'Hà Nội → Sapa', type:'Xe limousine', price:3200000, count:1 },
+  { route:'Sapa → Hà Nội', type:'Xe limousine', price:3200000, count:1 },
+  { route:'Hà Nội → Hạ Long', type:'Xe ô tô 16 chỗ', price:2500000, count:1 },
+  { route:'Hạ Long → Hà Nội', type:'Xe ô tô 16 chỗ', price:2500000, count:1 },
+  { route:'HAN → HUI (Máy bay)', type:'Máy bay nội địa', price:18000000, count:1 },
+  { route:'Đà Nẵng → Hội An', type:'Xe ô tô 16 chỗ', price:800000, count:2 },
+  { route:'DAD → SGN (Máy bay)', type:'Máy bay nội địa', price:22000000, count:1 },
+  { route:'Sài Gòn → Mekong', type:'Xe ô tô 16 chỗ', price:2000000, count:2 },
+  { route:'Thuyền Mekong', type:'Thuyền/Ca nô', price:1500000, count:1 },
+  { route:'SGN → Sân bay', type:'Xe ô tô 16 chỗ', price:1500000, count:1 },
+];
+
+const TICKETS = [
+  { name:'Phố Cổ Hà Nội (Ô Quan Chưởng...)', price:0 },
+  { name:'Vịnh Hạ Long (vé cruise)', price:0 },
+  { name:'Đại Nội Huế', price:150000 },
+  { name:'Lăng Tự Đức / Khải Định', price:150000 },
+  { name:'Phố Cổ Hội An', price:120000 },
+  { name:'Thánh Địa Mỹ Sơn', price:150000 },
+  { name:'Bảo tàng / chùa Sapa', price:50000 },
+  { name:'Bến Nhà Rồng / Dinh Độc Lập', price:30000 },
+  { name:'Chợ Nổi Cái Răng (Mekong)', price:50000 },
+];
+
+const ITINERARY = [
+  { days:'1', route:'Hà Nội (Đến nơi)', meals:'—/—/—', note:'Đón sân bay, check-in khách sạn' },
+  { days:'2', route:'Hà Nội City Tour', meals:'S/T/—', note:'Hồ Tây, Văn Miếu, Phố Cổ, Bia Hơi' },
+  { days:'3', route:'Hà Nội → Sapa', meals:'S/T/T', note:'Xe limousine, bản Cát Cát, ruộng bậc thang' },
+  { days:'4', route:'Sapa Trekking', meals:'S/T/T', note:'Trekking bản làng, chợ Bắc Hà (nếu có)' },
+  { days:'5', route:'Sapa → Hà Nội → Hạ Long', meals:'S/T/T', note:'Tàu cruise Hạ Long, hang động, kayak' },
+  { days:'6', route:'Hạ Long → Hà Nội', meals:'Br/—/—', note:'Bữa sáng trên tàu, về Hà Nội, bay Huế' },
+  { days:'7', route:'HAN ✈ HUẾ', meals:'S/—/—', note:'Bay Huế, tham quan Đại Nội, Lăng tẩm' },
+  { days:'8', route:'Huế – Eco Village', meals:'S/T/—', note:'Sông Hương, chùa Thiên Mụ, làng sinh thái' },
+  { days:'9', route:'Huế → Đà Nẵng → Hội An', meals:'S/T/—', note:'Đèo Hải Vân, Bà Nà, phố đèn lồng' },
+  { days:'10', route:'Hội An – Tự do', meals:'S/—/—', note:'Làng Trà Quế, Mỹ Sơn, tự do chiều' },
+  { days:'11', route:'Hội An → Đà Nẵng ✈ Sài Gòn', meals:'S/T/—', note:'Cầu Rồng, biển Mỹ Khê, bay SGN' },
+  { days:'12', route:'Sài Gòn → Mekong', meals:'S/T/T', note:'Cần Thơ, chợ nổi Cái Răng, homestay' },
+  { days:'13', route:'Mekong → Sài Gòn', meals:'S/T/—', note:'Miền Tây, vườn trái cây, về SGN' },
+  { days:'14', route:'Sài Gòn (Về nước)', meals:'S/—/—', note:'Dinh Độc Lập, ra sân bay' },
+];
+
+let netTotal = 0;
+let paxCount = 10;
+
+function fmt(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(2) + ' tỷ đ';
+  if (n >= 1e6) return (n/1e6).toFixed(2) + ' tr đ';
+  if (n >= 1e3) return Math.round(n/1e3) + 'k đ';
+  return n.toLocaleString('vi-VN') + ' đ';
+}
+
+function buildHotelTable() {
+  const tbody = document.getElementById('hotelRows');
+  tbody.innerHTML = HOTELS.map((h,i) => `<tr>
+    <td>${h.dest}</td>
+    <td><input type="number" class="hotel-nights" value="${h.nights}" min="0" oninput="calc()"></td>
+    <td><select class="hotel-type" onchange="updateHotelPrice(${i},this)">
+      <option ${h.type.includes('Homestay')||h.type.includes('Nhà nghỉ')?'selected':''}>Nhà nghỉ/Homestay</option>
+      <option ${h.type.includes('3 sao')?'selected':''}>3 sao</option>
+      <option ${h.type.includes('4 sao')?'selected':''}>4 sao</option>
+      <option ${h.type.includes('5 sao')?'selected':''}>5 sao</option>
+      <option ${h.type.includes('Du thuyền')?'selected':''}>Du thuyền 3 sao</option>
+      <option ${h.type.includes('Du thuyền 4')?'selected':''}>Du thuyền 4-5 sao</option>
+    </select></td>
+    <td><input type="number" class="hotel-price" value="${h.price}" min="0" oninput="calc()"></td>
+  </tr>`).join('');
+}
+
+function updateHotelPrice(i, sel) {
+  const row = sel.closest('tr');
+  const priceMap = { 'Nhà nghỉ/Homestay':500000, '3 sao':1200000, '4 sao':2000000, '5 sao':3500000, 'Du thuyền 3 sao':3500000, 'Du thuyền 4-5 sao':6000000 };
+  row.querySelector('.hotel-price').value = priceMap[sel.value] || 1200000;
+  calc();
+}
+
+function buildTransportTable() {
+  const tbody = document.getElementById('transportRows');
+  tbody.innerHTML = TRANSPORTS.map(t => `<tr>
+    <td>${t.route}</td>
+    <td><select class="tr-type" onchange="updateTransportPrice(this)">
+      <option ${t.type.includes('16')?'selected':''}>Xe ô tô 16 chỗ</option>
+      <option ${t.type.includes('29')?'selected':''}>Xe ô tô 29 chỗ</option>
+      <option ${t.type.includes('45')?'selected':''}>Xe ô tô 45 chỗ</option>
+      <option ${t.type.includes('limousine')?'selected':''}>Xe limousine</option>
+      <option ${t.type.includes('Máy bay')?'selected':''}>Máy bay nội địa</option>
+      <option ${t.type.includes('Tàu hỏa')?'selected':''}>Tàu hỏa</option>
+      <option ${t.type.includes('Thuyền')?'selected':''}>Thuyền/Ca nô</option>
+    </select></td>
+    <td><input type="number" class="tr-price" value="${t.price}" min="0" oninput="calc()"></td>
+    <td><input type="number" class="tr-count" value="${t.count}" min="1" oninput="calc()"></td>
+  </tr>`).join('');
+}
+
+function updateTransportPrice(sel) {
+  const row = sel.closest('tr');
+  const priceMap = { 'Xe ô tô 16 chỗ':1500000, 'Xe ô tô 29 chỗ':2200000, 'Xe ô tô 45 chỗ':3000000, 'Xe limousine':3200000, 'Máy bay nội địa':18000000, 'Tàu hỏa':8000000, 'Thuyền/Ca nô':1500000 };
+  row.querySelector('.tr-price').value = priceMap[sel.value] || 1500000;
+  calc();
+}
+
+function addTransportRow() {
+  const tbody = document.getElementById('transportRows');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="VD: HN → Huế" style="width:100%"></td>
+    <td><select class="tr-type" onchange="updateTransportPrice(this)">
+      <option>Xe ô tô 16 chỗ</option><option>Xe ô tô 29 chỗ</option><option>Xe ô tô 45 chỗ</option>
+      <option>Xe limousine</option><option>Máy bay nội địa</option><option>Tàu hỏa</option><option>Thuyền/Ca nô</option>
+    </select></td>
+    <td><input type="number" class="tr-price" value="1500000" oninput="calc()"></td>
+    <td><input type="number" class="tr-count" value="1" min="1" oninput="calc()"></td>`;
+  tbody.appendChild(tr);
+}
+
+function buildTicketTable() {
+  const tbody = document.getElementById('ticketRows');
+  tbody.innerHTML = TICKETS.map(t => `<tr>
+    <td>${t.name}</td>
+    <td><input type="number" class="tk-price" value="${t.price}" min="0" oninput="calc()"></td>
+    <td><input type="number" class="tk-pax" value="${paxCount}" min="0" oninput="calc()"></td>
+  </tr>`).join('');
+}
+
+function addTicketRow() {
+  const tbody = document.getElementById('ticketRows');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Tên điểm tham quan" style="width:100%"></td>
+    <td><input type="number" class="tk-price" value="0" oninput="calc()"></td>
+    <td><input type="number" class="tk-pax" value="${document.getElementById('numPax').value||10}" min="0" oninput="calc()"></td>`;
+  tbody.appendChild(tr);
+}
+
+function buildItinerary() {
+  const numDays = parseInt(document.getElementById('numDays').value) || 14;
+  const list = document.getElementById('itineraryList');
+  list.innerHTML = ITINERARY.slice(0, numDays).map(d => `
+    <div class="itinerary-day">
+      <span class="day-num">Ngày ${d.days}</span>
+      <div class="day-content">
+        <div class="day-route">${d.route}</div>
+        <div class="day-meals">🍽️ ${d.meals} &nbsp;|&nbsp; ${d.note}</div>
+      </div>
+    </div>`).join('');
+}
+
+function calc() {
+  const numDays = parseInt(document.getElementById('numDays').value) || 14;
+  const numNights = parseInt(document.getElementById('numNights').value) || 13;
+  paxCount = parseInt(document.getElementById('numPax').value) || 10;
+  const roomType = document.getElementById('roomType').value;
+  const roomDiv = roomType === 'single' ? 1 : roomType === 'triple' ? 3 : 2;
+
+  // Hotel
+  let hotelTotal = 0;
+  document.querySelectorAll('#hotelRows tr').forEach(row => {
+    const nights = parseFloat(row.querySelector('.hotel-nights')?.value) || 0;
+    const price = parseFloat(row.querySelector('.hotel-price')?.value) || 0;
+    const numRooms = Math.ceil(paxCount / roomDiv);
+    hotelTotal += nights * price * numRooms;
+  });
+
+  // Meals
+  const bfast = (parseFloat(document.getElementById('mealBreakfast').value)||0) * (parseInt(document.getElementById('cntBreakfast').value)||0) * paxCount;
+  const lunch = (parseFloat(document.getElementById('mealLunch').value)||0) * (parseInt(document.getElementById('cntLunch').value)||0) * paxCount;
+  const dinner = (parseFloat(document.getElementById('mealDinner').value)||0) * (parseInt(document.getElementById('cntDinner').value)||0) * paxCount;
+  const mealTotal = bfast + lunch + dinner;
+
+  // Transport
+  let transportTotal = 0;
+  document.querySelectorAll('#transportRows tr').forEach(row => {
+    const price = parseFloat(row.querySelector('.tr-price')?.value) || 0;
+    const count = parseFloat(row.querySelector('.tr-count')?.value) || 1;
+    transportTotal += price * count;
+  });
+
+  // Tickets
+  let ticketTotal = 0;
+  document.querySelectorAll('#ticketRows tr').forEach(row => {
+    const price = parseFloat(row.querySelector('.tk-price')?.value) || 0;
+    const pax = parseFloat(row.querySelector('.tk-pax')?.value) || paxCount;
+    ticketTotal += price * pax;
+  });
+
+  // Other
+  const guideTotal = (parseFloat(document.getElementById('guidePerDay').value)||0) * (parseInt(document.getElementById('guideDays').value)||0);
+  const visaTotal = (parseFloat(document.getElementById('visaPerPax').value)||0) * paxCount;
+  const insuranceTotal = (parseFloat(document.getElementById('insurancePerPax').value)||0) * paxCount;
+  const otherTotal = guideTotal + visaTotal + insuranceTotal;
+
+  // Misc
+  const waterTotal = (parseFloat(document.getElementById('waterPerPax').value)||0) * paxCount * numDays;
+  const miscTotal = (parseFloat(document.getElementById('miscCost').value)||0) + waterTotal;
+
+  netTotal = hotelTotal + mealTotal + transportTotal + ticketTotal + otherTotal + miscTotal;
+  const perPax = netTotal / paxCount;
+  const perPaxDay = perPax / numDays;
+
+  // Update UI
+  document.getElementById('sumHotel').textContent = fmt(hotelTotal);
+  document.getElementById('sumMeal').textContent = fmt(mealTotal);
+  document.getElementById('sumTransport').textContent = fmt(transportTotal);
+  document.getElementById('sumTicket').textContent = fmt(ticketTotal);
+  document.getElementById('sumOther').textContent = fmt(otherTotal);
+  document.getElementById('sumMisc').textContent = fmt(miscTotal);
+  document.getElementById('totalGroup').textContent = fmt(netTotal);
+  document.getElementById('pricePerPax').textContent = fmt(perPax);
+  document.getElementById('pricePerPaxDay').textContent = fmt(perPaxDay);
+  document.getElementById('paxInfo').textContent = `${paxCount} khách · ${numDays} ngày`;
+
+  calcProfit();
+  buildCompareTable();
+}
+
+function calcProfit() {
+  const margin = parseFloat(document.getElementById('margin').value) || 20;
+  const perPax = netTotal / paxCount;
+  const sellPax = perPax / (1 - margin/100);
+  const profitPax = sellPax - perPax;
+  document.getElementById('sellPrice').textContent = fmt(sellPax);
+  document.getElementById('profitTotal').textContent = fmt(profitPax * paxCount);
+  document.getElementById('profitPerPax').textContent = fmt(profitPax);
+}
+
+function buildCompareTable() {
+  const numDays = parseInt(document.getElementById('numDays').value) || 14;
+  const roomType = document.getElementById('roomType').value;
+  const roomDiv = roomType === 'single' ? 1 : roomType === 'triple' ? 3 : 2;
+
+  // Fixed costs (không đổi theo số khách)
+  let transportTotal = 0;
+  document.querySelectorAll('#transportRows tr').forEach(row => {
+    transportTotal += (parseFloat(row.querySelector('.tr-price')?.value)||0) * (parseFloat(row.querySelector('.tr-count')?.value)||1);
+  });
+  const guideTotal = (parseFloat(document.getElementById('guidePerDay').value)||0) * (parseInt(document.getElementById('guideDays').value)||0);
+  const miscFixed = parseFloat(document.getElementById('miscCost').value)||0;
+  const fixedCosts = transportTotal + guideTotal + miscFixed;
+
+  const rows = [2,4,6,8,10,12,15,20].map(n => {
+    const numRooms = Math.ceil(n / roomDiv);
+    let hotelN = 0;
+    document.querySelectorAll('#hotelRows tr').forEach(row => {
+      hotelN += (parseFloat(row.querySelector('.hotel-nights')?.value)||0) * (parseFloat(row.querySelector('.hotel-price')?.value)||0) * numRooms;
+    });
+    const bfast = (parseFloat(document.getElementById('mealBreakfast').value)||0) * (parseInt(document.getElementById('cntBreakfast').value)||0) * n;
+    const lunch = (parseFloat(document.getElementById('mealLunch').value)||0) * (parseInt(document.getElementById('cntLunch').value)||0) * n;
+    const dinner = (parseFloat(document.getElementById('mealDinner').value)||0) * (parseInt(document.getElementById('cntDinner').value)||0) * n;
+    const visaN = (parseFloat(document.getElementById('visaPerPax').value)||0) * n;
+    const insurN = (parseFloat(document.getElementById('insurancePerPax').value)||0) * n;
+    const waterN = (parseFloat(document.getElementById('waterPerPax').value)||0) * n * numDays;
+    let ticketN = 0;
+    document.querySelectorAll('#ticketRows tr').forEach(row => {
+      ticketN += (parseFloat(row.querySelector('.tk-price')?.value)||0) * n;
+    });
+    const total = hotelN + bfast + lunch + dinner + fixedCosts + visaN + insurN + waterN + ticketN;
+    const pp = total / n;
+    const ppd = pp / numDays;
+    const active = n === paxCount ? 'background:rgba(26,122,60,0.08);font-weight:700' : '';
+    return `<tr style="${active}">
+      <td style="padding:6px 8px">${n} khách</td>
+      <td style="padding:6px 8px;text-align:right">${fmt(pp)}</td>
+      <td style="padding:6px 8px;text-align:right">${fmt(ppd)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('compareTable').innerHTML = rows;
+}
+
+// INIT
+buildHotelTable();
+buildTransportTable();
+buildTicketTable();
+buildItinerary();
+calc();
+</script>
+</body>
+</html>
